@@ -45,14 +45,19 @@ Gitのバージョン管理、ブランチ戦略、共同開発の判断基準�
 
 複数のエージェントを並列に走らせるときは、タスクごとに`git worktree`と専用ブランチを切る。作成 → 作業 → レビュー → マージ → 削除を1サイクルとし、終わったworktreeとブランチは残さない。
 
+新しいworktreeはクリーンなcheckoutで、依存や環境ファイルは入っていない。作成と削除は[scripts/worktree.sh](scripts/worktree.sh)で行い、準備の手順をそろえる。
+
 ```bash
-git worktree add ../<repo>-<task> -b feature/<task>
-# 作業・レビュー・マージの後
-git worktree remove ../<repo>-<task>
-git branch -d feature/<task>
+bash .agents/skills/git-workflow/scripts/worktree.sh add <task> [base]   # ../<repo>-<task> に feature/<task> を作る
+bash .agents/skills/git-workflow/scripts/worktree.sh remove <task>       # マージ後に削除する
 ```
 
-新しいworktreeはクリーンなcheckoutで、依存や環境ファイルは入っていない。依存のinstallはworktreeごとに行う。
+- 依存はlockfileから判定してinstallする（`--no-install`で省略）。
+- 秘密ファイルは、人がリポジトリ直下の`.worktreeinclude`に1行1pathで書いたものだけをコピーする。エージェントは`.worktreeinclude`を編集しない。
+- コピーはscriptが行い、エージェントは秘密ファイルを読まない・表示しない。scriptも中身を出力しない。
+- コピー先がgitに無視されるpathでなければコピーしない。コピー先の権限は600にする。
+- `remove`はコピーした秘密ファイルを先に消してから、worktreeとブランチを削除する。
+- 秘密ファイルが要らない作業では`.worktreeinclude`を置かず、`.env.example`の変数名だけで進める。
 
 ## mergeとrebaseの判断
 
