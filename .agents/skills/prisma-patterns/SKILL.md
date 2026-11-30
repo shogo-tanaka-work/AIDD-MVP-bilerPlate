@@ -37,7 +37,7 @@ TypeScript backendにおけるPrisma ORMの本番パターンと、気づきに�
 | 戦略 | 使う場面 | 避ける場面 |
 |---|---|---|
 | `@default(cuid())` | 既定の選択 — URL-safe、sortable、衝突しない | 外部システム向けに連番IDが必要な場合 |
-| `@default(uuid())` | Prisma以外のシステムとの相互運用が必要な場合 | 書き込みの多いテーブル（ランダムUUIDはB-tree indexを断片化する） |
+| `@default(uuid())` | Prisma以外のシステムとの相互運用が必要な場合。主キーにするなら時刻順に並ぶUUIDv7を選び、PostgreSQLでは`@db.Uuid`でネイティブ型に保存する | 書き込みの多いテーブル（ランダムUUIDはB-tree indexを断片化する） |
 | `@default(autoincrement())` | 内部のjoinテーブル、監査ログ | 外部公開するID（レコード数が露出する） |
 
 ### Schemaの既定

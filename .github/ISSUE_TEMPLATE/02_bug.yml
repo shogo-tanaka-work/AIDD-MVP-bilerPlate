@@ -42,3 +42,15 @@ body:
       placeholder: "500 Internal Server Error が返る"
     validations:
       required: true
+
+  - type: dropdown
+    id: risk
+    attributes:
+      label: リスク区分
+      description: 精読が必要な領域（認証・認可、金額、データ削除、外部入力の境界、依存の追加）に触れるなら「高」にする
+      options:
+        - 低（使い捨て・表示の調整。テストと型検査に任せる）
+        - 中（通常の機能。差分とテストをレビューする）
+        - 高（精読必須。人が全行を確認する）
+    validations:
+      required: true

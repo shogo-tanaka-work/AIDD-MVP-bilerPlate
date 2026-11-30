@@ -61,7 +61,7 @@ CREATE TABLE orders (
 | ユースケース | 推奨 | 回避 |
 | --- | --- | --- |
 | 代理primary key | `BIGINT UNSIGNED AUTO_INCREMENT` | 20億行を超えうるtableへの`INT` |
-| UUIDの検索key | 変換helper付きの`BINARY(16)` | hot tableでの`VARCHAR(36)` primary key |
+| UUIDの検索key | 変換helper付きの`BINARY(16)`。主キーにするなら時刻順に並ぶUUIDv7 | hot tableでの`VARCHAR(36)` primary key、ランダムなUUID（v4）の主キー |
 | 金額と正確な数量 | `DECIMAL(p, s)` | `FLOAT`や`DOUBLE` |
 | 利用者向けテキスト | `utf8mb4`のtableとindex | MySQLの`utf8` / `utf8mb3`デフォルト |
 | アプリケーションのtimestamp | アプリ側でUTC管理する`DATETIME` | `DATETIME`がtime zone情報を保持すると仮定すること |

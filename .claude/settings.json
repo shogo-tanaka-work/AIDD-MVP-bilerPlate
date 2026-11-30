@@ -22,7 +22,11 @@
       "Bash(git clean *)",
       "Bash(git checkout -- *)",
       "Bash(git restore *)",
-      "Bash(git branch -D *)"
+      "Bash(git branch -D *)",
+      "Bash(psql *)",
+      "Bash(mysql *)",
+      "Bash(mongosh *)",
+      "Bash(redis-cli *)"
     ],
     "deny": [
       "Bash(sudo *)",

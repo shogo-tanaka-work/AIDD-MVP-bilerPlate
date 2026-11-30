@@ -56,6 +56,30 @@ prefix_rule(
 )
 
 prefix_rule(
+    pattern = ["psql"],
+    decision = "prompt",
+    justification = "Database clients may reach production data. Confirm the target host first.",
+)
+
+prefix_rule(
+    pattern = ["mysql"],
+    decision = "prompt",
+    justification = "Database clients may reach production data. Confirm the target host first.",
+)
+
+prefix_rule(
+    pattern = ["mongosh"],
+    decision = "prompt",
+    justification = "Database clients may reach production data. Confirm the target host first.",
+)
+
+prefix_rule(
+    pattern = ["redis-cli"],
+    decision = "prompt",
+    justification = "Database clients may reach production data. Confirm the target host first.",
+)
+
+prefix_rule(
     pattern = ["sudo"],
     decision = "forbidden",
     justification = "Do not escalate privileges from an agent session.",

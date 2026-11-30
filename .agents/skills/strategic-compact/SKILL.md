@@ -118,6 +118,9 @@ tool呼び出し回数だけではwindow圧迫の代理指標として弱い。�
 | "security", "auth", "xss" | security-review | セキュリティ関連の作業 |
 | "deploy", "ci/cd" | deployment-patterns | deployのcontext |
 
+### 集計はscriptに任せる
+大量のログやデータを調べるときは、ファイルを何度も読ませない。集計・抽出scriptを書いて走らせ、結果だけをcontextに入れる。ただし、コードやドキュメントの原文が要る場面では要約しない。
+
 ### Context構成の把握
 context windowを何が消費しているかを監視する:
 - **CLAUDE.mdファイル** — 常に読み込まれる。軽く保つ

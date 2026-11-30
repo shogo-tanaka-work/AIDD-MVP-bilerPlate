@@ -18,6 +18,15 @@ test('Claudeのallow listにproject code実行とcheckoutを含めない', async
   assert.ok(settings.permissions.deny.some(rule => rule.includes('git clean')));
 });
 
+test('DB clientは接続先を人が確認してから実行する', async () => {
+  const settings = JSON.parse(await readFile(path.join(repoRoot, '.claude/settings.json'), 'utf8'));
+  const rules = await readFile(path.join(repoRoot, '.codex/rules/default.rules'), 'utf8');
+  for (const client of ['psql', 'mysql', 'mongosh', 'redis-cli']) {
+    assert.ok(settings.permissions.ask.includes(`Bash(${client} *)`), client);
+    assert.match(rules, new RegExp(`pattern = \\["${client}"\\][\\s\\S]*?decision = "prompt"`), client);
+  }
+});
+
 test('Claudeのdeny listはgitignore構文で秘密ファイルを網羅し.env.exampleを除外する', async () => {
   const settings = JSON.parse(await readFile(path.join(repoRoot, '.claude/settings.json'), 'utf8'));
   const { deny, allow } = settings.permissions;

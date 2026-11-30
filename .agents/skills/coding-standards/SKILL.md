@@ -61,3 +61,4 @@ metadata:
 - [Reactパターン](references/react-patterns.md) — component構造、custom hook、state更新、条件付きrendering、memoization、遅延読み込み
 - [API規約とファイル構成](references/api-and-project-structure.md) — REST規約、response形式、入力検証、プロジェクト構造、ファイル命名、DB query
 - [テスト規約とcode smell](references/testing-and-code-smells.md) — AAAパターン、テスト命名、長い関数・深いネスト・マジックナンバーの改善例
+- [ライブラリとネイティブ機能の対応表](references/platform-native.md) — 依存を追加する前に確かめる、HTML・CSS・JavaScriptの標準機能

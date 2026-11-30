@@ -131,6 +131,7 @@ skills:
     sql:
       - clickhouse-io
       - database-migrations
+      - db-performance
       - jpa-patterns
       - mysql-patterns
       - postgres-patterns
@@ -143,12 +144,15 @@ skills:
       - expense-classification
       - marketing-content
       - sales-proposal
+    llm:
+      - llm-eval
 
 rule_packs:
   common:
     scope: project-base
     files:
       - code-design.md
+      - data.md
       - error-handling.md
       - security.md
       - secrets.md
@@ -169,6 +173,8 @@ rule_packs:
     sql: []
     quality: []
     business: []
+    llm:
+      - profiles/llm-features.md
 
 hooks:
   policy: adapter-registration

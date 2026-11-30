@@ -31,6 +31,28 @@ const readFilesWithExtension = async (target, extension) => {
     .sort();
 };
 
+const readMarkdownFilesRecursive = async (target, prefix = '') => {
+  if (!(await exists(target))) return [];
+  const entries = await readdir(target, { withFileTypes: true });
+  const nested = await Promise.all(entries.map(async entry => {
+    const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) return readMarkdownFilesRecursive(path.join(target, entry.name), relative);
+    return entry.isFile() && entry.name.endsWith('.md') ? [relative] : [];
+  }));
+  return nested.flat().sort();
+};
+
+// 共通Ruleはプロジェクトをまたいで配布するため、日付・URL・個人の絶対pathのような固有値を混ぜない。
+// 人名やプロジェクト名は機械判定できないので、月次レビューで人が確認する。
+const projectSpecificPatterns = [
+  { label: '日付', pattern: /\b\d{4}-\d{2}-\d{2}\b/ },
+  { label: 'URL', pattern: /https?:\/\//i },
+  { label: '個人の絶対path', pattern: /(?:\/Users\/|\/home\/|[A-Za-z]:\\Users\\)[^\s/\\]+/ },
+];
+
+const findProjectSpecificValues = source =>
+  projectSpecificPatterns.filter(({ pattern }) => pattern.test(source)).map(({ label }) => label);
+
 const unique = values => [...new Set(values)];
 
 const parseYamlListSection = (source, section, endSections = []) => {
@@ -299,6 +321,18 @@ export const verifyHarness = async rootInput => {
     const relativePath = `.agents/rules/${relativeRule}`;
     if (!(await exists(path.join(root, relativePath)))) {
       issues.push(issue('rule.missing', `宣言されたRuleがありません: ${relativeRule}`, relativePath));
+    }
+  }
+
+  for (const relativeRule of await readMarkdownFilesRecursive(path.join(root, '.agents/rules'))) {
+    const relativePath = `.agents/rules/${relativeRule}`;
+    const found = findProjectSpecificValues(await readFile(path.join(root, relativePath), 'utf8'));
+    if (found.length > 0) {
+      issues.push(issue(
+        'rule.project-specific',
+        `共通Ruleにプロジェクト固有の値が混ざっています（${found.join('、')}）: ${relativeRule}`,
+        relativePath,
+      ));
     }
   }
 
