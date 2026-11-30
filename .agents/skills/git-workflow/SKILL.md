@@ -36,10 +36,23 @@ Gitのバージョン管理、ブランチ戦略、共同開発の判断基準�
 
 - Conventional Commits（`<type>(<scope>): <subject>`）を使う。subjectは命令形・50文字以内、本文は「なぜ」を書く
 - 1 commit = 1 論理変更。`update`や`WIP`だけのメッセージを残さない
-- PRは単一の機能・修正に絞り、500行未満を目安に分割する
+- PRは単一の機能・修正に絞り、差分200行以下を目安・400行を上限に分割する。超えそうなときは先に分割案を示す
 - PRタイトルもConventional Commits形式にし、What / Why / How / Testingを説明に書く
 - 生成物（`dist/`、`node_modules/`）をcommitしない。秘密情報の扱いは常時ロードされる`.agents/rules/secrets.md`に従う
 - レビュー依頼前にセルフレビューとCI（テスト・lint・型検査）を通す。検証の基準は`.agents/rules/verification.md`に従う
+
+## 並列作業とworktree
+
+複数のエージェントを並列に走らせるときは、タスクごとに`git worktree`と専用ブランチを切る。作成 → 作業 → レビュー → マージ → 削除を1サイクルとし、終わったworktreeとブランチは残さない。
+
+```bash
+git worktree add ../<repo>-<task> -b feature/<task>
+# 作業・レビュー・マージの後
+git worktree remove ../<repo>-<task>
+git branch -d feature/<task>
+```
+
+新しいworktreeはクリーンなcheckoutで、依存や環境ファイルは入っていない。依存のinstallはworktreeごとに行う。
 
 ## mergeとrebaseの判断
 

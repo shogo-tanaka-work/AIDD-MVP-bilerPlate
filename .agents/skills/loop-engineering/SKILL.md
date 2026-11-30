@@ -36,6 +36,8 @@ description: 中〜大規模のタスクで、Goal→Act→Verify→Repairの有
 | Verifier | 可能な限り機械判定（exit code、schema一致、snapshot差分なし） |
 | 反復予算 | 既定3回 |
 | 同一根本原因の上限 | 2回 |
+| 指標の停滞 | 失敗件数（テスト失敗数、エラー数）の最小値が2回続けて更新されなければ止める |
+| 各回の記録 | 原因の仮説、変えたこと、失敗件数 |
 | 停止（成功） | 受け入れ基準と選んだ検証が全て通る |
 | 停止（エスカレーション） | 予算切れ・同一原因の反復・外部credential要・安全境界を越える・前提が実装と矛盾 |
 | エスカレーション報告 | 観測した失敗・推定根本原因・試したこと・根拠・推奨する次の手 |
@@ -60,6 +62,10 @@ description: 中〜大規模のタスクで、Goal→Act→Verify→Repairの有
 
 format → lint → typecheck → 対象テスト → 統合テスト → build → 差分レビューの順で、安価なものから実行する。実行順の詳細、差分レビューの観点、報告テンプレートは[references/verification-report.md](references/verification-report.md)。PRを作る前の最終確認にもこれを使う。
 
+## なぜVerifierを必須にするか
+
+定型作業をエージェントに任せきりにしても、人を疲弊させるのは「使うこと」ではなく「見張ること」である。成否の判定を機械的なverifierに寄せ、人が見張る時間を減らす。
+
 ## 良いVerifierと悪いVerifier
 
 良い: `npm test` exit 0、`tsc --noEmit` exit 0、HTTP 200 + schema一致、snapshot差分なし、期待ファイルの存在
@@ -69,6 +75,7 @@ format → lint → typecheck → 対象テスト → 統合テスト → build 
 ## アンチパターン
 
 - 上限なしの「通るまで試す」
+- エラー文を貼って「直して」を繰り返し、原因の仮説を残さない
 - テストで判定できるのにLLMだけで検証する
 - 毎回の編集後にfull test suiteを回す
 - 通らないからと受け入れ基準を黙って変える

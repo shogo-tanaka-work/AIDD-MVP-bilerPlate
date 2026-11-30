@@ -21,7 +21,7 @@ metadata:
 
 ## 判断基準
 
-副作用の境界寄せ、エラーの文脈付与、入力検証、認可の強制、秘密値の扱いは常時ロードされる`.agents/rules/`（code-design / error-handling / security / secrets）に従う。ここではbackend固有の判断だけを扱う。
+副作用の境界寄せ、エラーの文脈付与、入力検証、認可の強制、秘密値の扱い、N+1・原子的な更新・短いtransactionは常時ロードされる`.agents/rules/`（code-design / data / error-handling / security / secrets）に従う。ここではbackend固有の判断だけを扱う。
 
 ### 層の分離
 
@@ -35,7 +35,22 @@ metadata:
 - 必要なカラムだけをselectし、一覧queryには必ずlimitを付ける。
 - ループ内でqueryを発行しない。IDを集めて一括取得し、Mapで結合する。
 - 複数テーブルへの書き込みはtransaction（DB関数・RPC）で原子性を保証する。
+- 在庫・予約枠・残高など同時更新で壊れる値は、読んでから書く2段階にせず、条件付きUPDATE（`UPDATE ... SET stock = stock - 1 WHERE id = ? AND stock >= 1`の更新件数で判定）、一意制約、行ロックで守る。
 - cacheはRepositoryをラップするdecoratorとして実装し、TTLとinvalidation経路をセットで設計する。cache miss時のみDBへ行く（cache-aside）。
+
+### ロック方式の選択
+
+| 状況 | 選択 |
+|---|---|
+| 厳密さが要る短い更新（残り1個の在庫、残高） | 悲観ロック（`SELECT ... FOR UPDATE`）か条件付きUPDATE |
+| 人が長時間編集するリソース（記事、設定画面） | `version`列による楽観ロックで競合を検知し、どちらを採るかを利用者に選ばせる |
+| 本人しか更新しないデータ（自分のプロフィール） | ロックを入れない |
+
+### 冪等性と取り消せない副作用
+
+- 課金・注文・外部送信など状態を変えるPOSTはIdempotency-Keyを受け付ける。キーと結果は本処理と同じtransactionで保存し、同じキーが来たら保存した結果を返す。処理中なら`409`を返す。
+- メール・通知・外部APIへの書き込みなど取り消せない副作用は、DBの確定後に送信済みフラグやoutbox tableを使って1回だけ実行する。transactionの中で直接送らない。
+- job、webhook受信、queue処理は重複して届く前提で、受け手の側でイベントIDなどにより重複を排除する。
 
 ### エラー処理と再試行
 
@@ -59,6 +74,8 @@ metadata:
 - [ ] 一覧queryにlimitと必要カラムの指定がある
 - [ ] ループ内query・ループ内awaitによるN+1が無い
 - [ ] 複数テーブル更新がtransactionで包まれている
+- [ ] 同時更新で壊れる値が原子的に守られている
+- [ ] 状態を変えるPOSTがIdempotency-Keyを受け付け、取り消せない副作用が1回だけ実行される
 - [ ] cacheにTTLとinvalidation経路がある
 - [ ] error handlerが集約され、500で内部詳細を返さない
 - [ ] 認可がhandler境界で強制されている
