@@ -59,6 +59,29 @@ include_paths() {
   done < "$INCLUDE_FILE"
 }
 
+# $TARGET/<rel>の親ディレクトリがすべて実ディレクトリならsuccessを返す。
+# 途中にsymlinkがあると、書き込みや削除がworktreeの外へ届くため拒否する。
+# createを渡すと、無い親ディレクトリを1段ずつ作る（mkdir -pはsymlinkをたどるので使わない）。
+parents_inside_target() {
+  local rel="$1" mode="${2:-}" dir="$TARGET" part
+  local parent="${rel%/*}"
+  [ "$parent" != "$rel" ] || return 0
+  local IFS='/'
+  for part in $parent; do
+    [ -n "$part" ] && [ "$part" != "." ] || continue
+    dir="$dir/$part"
+    if [ -L "$dir" ]; then
+      return 1
+    elif [ ! -e "$dir" ]; then
+      # 無いディレクトリより下にsymlinkは存在しない。
+      [ "$mode" = create ] || return 0
+      mkdir -m 700 "$dir" || return 1
+    elif [ ! -d "$dir" ]; then
+      return 1
+    fi
+  done
+}
+
 copy_included() {
   local rel src dst
   while IFS= read -r rel; do
@@ -68,11 +91,19 @@ copy_included() {
       echo "スキップ（通常ファイルがありません）: $rel"
       continue
     fi
-    if ! git -C "$TARGET" check-ignore -q --no-index -- "$rel"; then
+    if ! parents_inside_target "$rel" || [ -e "$dst" ] || [ -L "$dst" ]; then
+      echo "スキップ（コピー先の途中にsymlinkがあるか、すでにファイルがあります）: $rel" >&2
+      continue
+    fi
+    if git -C "$TARGET" ls-files --error-unmatch -- "$rel" >/dev/null 2>&1 \
+      || ! git -C "$TARGET" check-ignore -q --no-index -- "$rel"; then
       echo "スキップ（gitに無視されないpathです。.gitignoreへ追加してください）: $rel" >&2
       continue
     fi
-    mkdir -p "$(dirname "$dst")"
+    if ! parents_inside_target "$rel" create; then
+      echo "スキップ（コピー先のディレクトリを作れません）: $rel" >&2
+      continue
+    fi
     (umask 077 && cp "$src" "$dst")
     chmod 600 "$dst"
     echo "コピー: ${rel}（権限600）"
@@ -82,6 +113,10 @@ copy_included() {
 remove_included() {
   local rel
   while IFS= read -r rel; do
+    if ! parents_inside_target "$rel"; then
+      echo "スキップ（途中にsymlinkがあるため削除しません）: $rel" >&2
+      continue
+    fi
     if [ -f "$TARGET/$rel" ] && [ ! -L "$TARGET/$rel" ]; then
       rm -f -- "$TARGET/$rel"
       echo "削除: $rel"

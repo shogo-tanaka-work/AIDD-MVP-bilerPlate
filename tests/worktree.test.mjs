@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -65,6 +65,46 @@ test('removeはコピーした秘密ファイルを消してからworktreeとブ
     assert.equal(result.status, 0, result.stderr);
     await assert.rejects(stat(path.join(parent, 'app-task-2')));
     assert.equal(git(main, 'branch', '--list', 'feature/task-2').trim(), '');
+  });
+});
+
+// commitされたsymlinkディレクトリ（linked -> worktreeの外）を用意する。
+const withLinkedDir = async callback => {
+  await withRepo(async ({ parent, main }) => {
+    const outside = path.join(parent, 'outside');
+    await mkdir(outside);
+    await symlink(outside, path.join(main, 'linked'));
+    await writeFile(path.join(main, '.gitignore'), `${localEnv}\nlinked/secret.txt\n`);
+    git(main, 'add', '-A');
+    git(main, 'commit', '-q', '-m', 'add linked dir');
+    await callback({ parent, main, outside });
+  });
+};
+
+test('symlinkのディレクトリを経由するpathへはコピーしない', async () => {
+  await withLinkedDir(async ({ main, outside }) => {
+    // 主worktreeではlinkedを実ディレクトリに置き換え、コピー元を用意する。
+    // 新しいworktreeにはcommit済みのsymlink（外を指す）がcheckoutされる。
+    await rm(path.join(main, 'linked'));
+    await mkdir(path.join(main, 'linked'));
+    await writeFile(path.join(main, 'linked/secret.txt'), 'TOKEN=secret-value\n');
+    await writeFile(path.join(main, '.worktreeinclude'), 'linked/secret.txt\n');
+
+    const result = run(main, 'add', 'task-3', '--no-install');
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /symlink/);
+    await assert.rejects(stat(path.join(outside, 'secret.txt')));
+  });
+});
+
+test('removeはsymlinkのディレクトリを経由するpathを消さない', async () => {
+  await withLinkedDir(async ({ main, outside }) => {
+    assert.equal(run(main, 'add', 'task-4', '--no-install').status, 0);
+    await writeFile(path.join(outside, 'secret.txt'), 'keep\n');
+    await writeFile(path.join(main, '.worktreeinclude'), 'linked/secret.txt\n');
+
+    run(main, 'remove', 'task-4');
+    assert.equal(await readFile(path.join(outside, 'secret.txt'), 'utf8'), 'keep\n');
   });
 });
 
