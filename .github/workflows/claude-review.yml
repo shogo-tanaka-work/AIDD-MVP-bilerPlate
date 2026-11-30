@@ -29,11 +29,8 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          # 読み取り専用（Write / Edit 系は含めない）
-          allowed_tools: |
-            Bash(git diff *),
-            Bash(git log *),
-            Read,Glob,Grep
-          custom_instructions: |
-            .claude/agents/code-reviewer.md の基準でレビューしてください。
-            コードを変更せず、コメントでフィードバックのみ行ってください。
+          # v1 では allowed_tools / custom_instructions は入力として存在せず無視されるため、claude_args で渡す。
+          # 無人実行のため、許可リストは読み取り専用に限り、ask にしている操作は追加しない。
+          claude_args: |
+            --allowedTools "Bash(git diff *),Bash(git log *),Read,Glob,Grep"
+            --append-system-prompt ".claude/agents/code-reviewer.md の基準でレビューしてください。コードを変更せず、コメントでフィードバックのみ行ってください。"
