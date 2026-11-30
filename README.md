@@ -31,5 +31,6 @@ npm run build     # ビルド
 
 ## ドキュメント
 
+- [目次](docs/index.md)
 - [仕様書](docs/SPEC.md)
 - [アーキテクチャ決定記録](docs/ARCH.md)
