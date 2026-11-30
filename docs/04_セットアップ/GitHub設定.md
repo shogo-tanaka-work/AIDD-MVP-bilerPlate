@@ -30,6 +30,10 @@
 > **注意:** 「Require status checks」で `test` が候補に出ない場合は、
 > 先に1本PRを出してCIを実行させてから設定する。
 
+> **マージは人が行う:** エージェントにPRをマージさせない。複数人で運用するときは
+> Required approvals を 1 以上にする。1人で運用するときは自分のPRを承認できないため 0 のままにし、
+> マージ操作を人が行うことで代える。
+
 ---
 
 ## 2. マージ戦略（必須）
@@ -66,6 +70,17 @@
 | Name | 用途 |
 |------|------|
 | `ANTHROPIC_API_KEY` | Claude Code Action の実行に必要 |
+
+---
+
+## 5. deploy用の鍵とアカウント（必須）
+
+deploy用token、hosting・CIのアカウントは、書き込み権限そのものが攻撃面になる。
+
+- hosting、CI、package registry、ドメイン管理のアカウントでMFAを必須にする。
+- deploy用tokenは用途ごとに分け、権限を最小にし、可能なら有効期限を付ける。
+- エージェントやツールに渡すtokenは専用アカウントの最小権限tokenにし、個人のログインCookieを渡さない。
+- 各tokenの保管場所（GitHub Secrets、hostingのSecrets機能など）と用途を、値ではなく名前で`docs/`に記録する。
 
 ---
 

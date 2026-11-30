@@ -35,6 +35,10 @@ Graph orchestrationは任意機能で、既定では無効。Subagentが使え�
 
 設計の詳細と状態schemaの例は[references/graph-design.md](references/graph-design.md)。
 
+## 並列branchの作業場所
+
+並列に書き込むNodeは、タスクごとに`git worktree`と専用ブランチを切り、作業ツリーを共有させない。手順は`git-workflow` skillにある。
+
 ## コスト規律
 
 - Subagentは既定で最大3

@@ -37,6 +37,18 @@ migrationを適用する前に:
 - [ ] production dataのコピーで検証済みである
 - [ ] rollback計画が文書化されている
 
+## Migrationのレビュー手順
+
+migrationを書いたら、適用する前に次を確かめる。データとDBの共通ルールは`.agents/rules/data.md`にある。
+
+- [ ] 取るロックの種類と、外部キーの親tableへの波及を確認した（`ALTER TABLE`は強いロックを取り、読み取りともぶつかりうる）
+- [ ] 流す時点で長時間のtransactionや並行バッチがないことを確認した。長いバッチの最中には流さない
+- [ ] `lock_timeout`（例: 3秒）を設定したセッションで流し、ロック待ちが長引いたらALTER自身をキャンセルして後続を道連れにしない
+- [ ] 大量更新・backfillを数百〜数千件の適度なバッチに分け、バッチごとにcommitしている
+- [ ] 変更する列の参照箇所（アプリ、バッチ、帳票、外部連携）をコード全体で横断して調べた
+- [ ] 破壊的変更をパラレルチェンジ（追加→新旧両対応→移行→削除）にしている（後述のexpand-contract）
+- [ ] migrationをアプリの起動時ではなく、deploy工程の専用jobで1回だけ流す
+
 ## PostgreSQLのパターン
 
 ### 列を安全に追加する
@@ -428,3 +440,5 @@ Phase 3: CONTRACT
 | 大きなtableへのインラインindex | 構築中に書き込みをブロックする | CREATE INDEX CONCURRENTLY |
 | 一つのmigrationにschema + data | rollbackが難しく、transactionが長い | migrationを分ける |
 | コード除去前の列削除 | 列がなくアプリがエラーになる | 先にコードを外し、次のdeployで列を削除する |
+| アプリ起動時のmigration実行 | インスタンスの起動ごと・同時に走り、ロックや二重適用を起こす | deploy工程の専用jobで1回だけ流す |
+| `lock_timeout`なしのALTER | ロック待ちの間に後続のqueryがすべて詰まる | `lock_timeout`を設定し、失敗したら時間をおいて再実行する |

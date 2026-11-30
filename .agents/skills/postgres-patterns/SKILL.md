@@ -34,7 +34,7 @@ PostgreSQLのベストプラクティスのクイックリファレンス。詳�
 
 | 用途 | 適切な型 | 避ける型 |
 |----------|-------------|-------|
-| ID | `bigint` | `int`、ランダムなUUID |
+| ID | `bigint`。UUIDにするなら時刻順に並ぶUUIDv7をネイティブの`uuid`型で | `int`、ランダムなUUID（v4）、36文字の`text`に入れたUUID |
 | 文字列 | `text` | `varchar(255)` |
 | タイムスタンプ | `timestamptz` | `timestamp` |
 | 金額 | `numeric(10,2)` | `float` |
@@ -77,7 +77,7 @@ DO UPDATE SET value = EXCLUDED.value;
 
 **カーソルpagination:**
 ```sql
-SELECT * FROM products WHERE id > $last_id ORDER BY id LIMIT 20;
+SELECT id, name, price FROM products WHERE id > $last_id ORDER BY id LIMIT 20;
 -- O(1)。OFFSETはO(n)
 ```
 
@@ -90,6 +90,10 @@ WHERE id = (
   FOR UPDATE SKIP LOCKED
 ) RETURNING *;
 ```
+
+**Transactionとロック:**
+- transactionは短く保ち、外部API呼び出しや重い処理を中に入れない。
+- 複数行をロックするときは主キー昇順など決まった順で取り、deadlockを避ける（`SELECT ... ORDER BY id FOR UPDATE`）。
 
 ### アンチパターンの検出
 

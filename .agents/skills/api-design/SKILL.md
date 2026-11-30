@@ -27,6 +27,13 @@ metadata:
 - リソースは名詞・複数形・小文字・kebab-case。URLに動詞を入れず、所有関係はnested resource（`/users/:id/orders`）で表す。
 - CRUDに収まらない操作だけ`POST /orders/:id/cancel`のように動詞を末尾に置く。
 - GET / PUT / DELETEは冪等、POSTは非冪等、PATCHは部分更新。副作用のある操作にGETを使わない。
+- 課金・注文・外部送信など状態を変えるPOSTは`Idempotency-Key`ヘッダを受け付ける。同じキーには保存済みの結果を返し、処理中なら`409`を返す。実装は`backend-patterns`に従う。
+
+### IDの公開
+
+- URLやresponseに出すIDは推測できないもの（ランダムID、UUID）にし、連番の内部主キーをそのまま公開しない。必要なら内部キーと公開IDを分ける。推測できないIDでも認可は省かない。
+- 作成時刻を隠したい公開IDには、時刻を含むID（UUIDv7など）を使わない。
+- 64bit整数のIDはJSONで文字列として返す。JavaScriptの`number`は53bitを超える整数を正確に扱えない。
 
 ### Status code
 
@@ -68,6 +75,8 @@ metadata:
 - [ ] 一覧endpointにpaginationを実装している（cursorまたはoffset）
 - [ ] 認証が必要（または明示的に公開と示している）
 - [ ] rate limitingを設定している
+- [ ] 公開IDが推測できず、64bit整数のIDは文字列で返している
+- [ ] 状態を変えるPOSTがIdempotency-Keyを受け付ける
 - [ ] 既存endpointと命名が一貫している（camelCaseかsnake_caseか）
 - [ ] ドキュメント化されている（OpenAPI/Swagger仕様を更新済み）
 

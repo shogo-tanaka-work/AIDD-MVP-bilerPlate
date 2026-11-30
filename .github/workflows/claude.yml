@@ -57,6 +57,8 @@ jobs:
           # v1 では allowed_tools / custom_instructions は入力として存在せず無視される。
           # 許可ツールは claude_args の --allowedTools で明示する（セキュリティ上必須）。
           # スタックに応じて追記する（pip / cargo / go 等）。git は破壊的な操作を含めない。
+          # 無人実行のため、.claude/settings.json で ask にしている操作（rm、git push、psql などの DB client）は追加しない。
+          # 必要になったら PR やコメントで人に渡す（.agents/skills/harness-engineering/SKILL.md の「無人実行」）。
           claude_args: |
             --allowedTools "Bash(npm run *),Bash(npm test),Bash(npm ci),Bash(git status),Bash(git diff *),Bash(git log *),Bash(git add *),Bash(git commit *),Read,Edit,Write,MultiEdit,Glob,Grep"
             --append-system-prompt "必ずTDDで実装してください（テストを先に書いてから実装する）。実装後はテスト → 型チェック → リント を順番に実行し、すべて通過してからPRを作成してください。PRのタイトルは「[feat/fix/refactor] 機能名」の形式にしてください。"

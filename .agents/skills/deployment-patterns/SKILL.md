@@ -26,7 +26,7 @@ metadata:
 | Blue-Green | 同一構成を2面用意し一括切替。rollbackは即時だがインフラが2倍 | 重要サービス、問題を一切許容できない場合 |
 | Canary | 少量トラフィックで検証してから拡大。分割基盤と監視が必要 | 高トラフィック、リスクの高い変更、feature flag |
 
-どの戦略でもdatabase migrationは後方互換に保ち、rollback時にschemaを戻さずに済む形にする。
+どの戦略でもdatabase migrationは後方互換に保ち、rollback時にschemaを戻さずに済む形にする。migrationはアプリの起動時に実行せず、deploy工程の専用jobで1回だけ流す。
 
 ## 判断基準
 
@@ -45,6 +45,21 @@ metadata:
 - main merge: 上記 → image build → staging deploy → smoke test → production deploy。
 - production deployは`environment`で保護し、image tagにcommit SHAを使って再現可能にする。
 - deploy失敗時に無制限の自動retryをしない。
+
+### 実行基盤とコスト
+
+- デプロイ先と月額の定常コストを`docs/01_仕様/仕様.md`に書く。ゼロスケールできるか、常時課金になるもの（NAT Gateway、常時起動のDB、Load Balancer）がないかも書く。
+- MVPはゼロスケールできる実行基盤を既定の候補にする。
+
+### インフラのコード化
+
+- インフラはコード（Terraform、`wrangler.toml`などの設定ファイル）で管理し、変更はPRでレビューする。
+- 手で作ったリソースは放置せず、import機能でコードへ取り込む。最初に手で作って試すのはよいが、本番へ残す前にコード化する。
+- 適用前にplan（dry-run）の差分を確認する。削除や置き換えを含む差分は人が確認する。
+
+### DBの権限
+
+- アプリが使うDBユーザーにはDDLやユーザー作成の権限を与えず、migration用のユーザーと分ける。
 
 ### Health checkと設定
 
@@ -66,12 +81,15 @@ metadata:
 - [ ] health check endpointが依存先の状態を反映する
 
 ### インフラ
+- [ ] 本番のリソースがコードで管理され、手作業で作ったものが残っていない
 - [ ] Docker imageが再現可能にbuildできる（バージョン固定、SHA tag）
 - [ ] 環境変数が文書化され、起動時に検証される
 - [ ] リソース上限（CPU、メモリ）とスケーリング範囲（最小/最大）が設定されている
 - [ ] すべてのendpointでTLSが有効
 
 ### 監視
+MVPでも最初から入れる最小限は、health check、エラー率と遅延のalert、構造化ログ、スロークエリログ（またはAPM）。SLOは主要な導線の成功率を1つ決める。
+
 - [ ] リクエスト数・latency・エラー率のmetricsを出力している
 - [ ] エラー率閾値のalertと、health endpointの死活監視がある
 - [ ] ログ集約が検索可能な形で構築されている

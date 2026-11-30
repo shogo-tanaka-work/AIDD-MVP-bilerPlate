@@ -18,6 +18,8 @@ eval-driven development（EDD）の原則を実装した、Claude Codeセッシ�
 - promptやagentの変更に対する回帰テスト群を作るとき
 - モデルバージョン間でagentの性能を比較するとき
 
+アプリに組み込んだLLM機能（chat、要約、RAGなど）の評価ケースと判定の作法は`llm-eval` skillを使う。
+
 ## 考え方
 
 Eval-Driven Developmentは、evalを「AI開発におけるunit test」として扱う。
