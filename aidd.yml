@@ -149,6 +149,7 @@ rule_packs:
     scope: project-base
     files:
       - code-design.md
+      - data.md
       - error-handling.md
       - security.md
       - secrets.md

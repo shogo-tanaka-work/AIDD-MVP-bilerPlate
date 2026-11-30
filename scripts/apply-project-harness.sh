@@ -421,7 +421,7 @@ while IFS= read -r skill; do
 done < <(selected_skills)
 
 place_link ".claude/skills" "../.agents/skills"
-for rule in code-design error-handling secrets security verification; do
+for rule in code-design data error-handling secrets security verification; do
   place_link ".claude/rules/$rule.md" "../../.agents/rules/$rule.md"
 done
 place_link ".claude/rules/profiles" "../../.agents/rules/profiles"
