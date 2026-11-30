@@ -64,6 +64,19 @@ test('コードブロック内の相対リンク例は参照切れとみなさ�
   });
 });
 
+test('共通Ruleに混ざった日付・URL・個人の絶対pathを検出する', async () => {
+  for (const line of ['- 2026-01-15に決めた方針', '- 詳細は https://example.com を参照', '- 設定は /home/alice/app に置く']) {
+    await withFixture(async fixture => {
+      const rulePath = path.join(fixture, '.agents/rules/profiles/frontend.md');
+      const source = await readFile(rulePath, 'utf8');
+      await writeFile(rulePath, `${source}${line}\n`);
+      const report = await verifyHarness(fixture);
+      assert.equal(report.ok, false, line);
+      assert.ok(report.issues.some(issue => issue.code === 'rule.project-specific' && issue.path === '.agents/rules/profiles/frontend.md'), line);
+    });
+  }
+});
+
 test('ClaudeとCodexのAgent差分を検出する', async () => {
   await withFixture(async fixture => {
     await rm(path.join(fixture, '.codex/agents/explorer.toml'));
