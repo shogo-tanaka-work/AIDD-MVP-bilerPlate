@@ -75,7 +75,7 @@ copy_included() {
     mkdir -p "$(dirname "$dst")"
     (umask 077 && cp "$src" "$dst")
     chmod 600 "$dst"
-    echo "コピー: $rel（権限600）"
+    echo "コピー: ${rel}（権限600）"
   done < <(include_paths)
 }
 
@@ -111,7 +111,7 @@ case "$ACTION" in
     git -C "$MAIN_ROOT" worktree add "$TARGET" -b "$BRANCH" ${BASE:+"$BASE"}
     copy_included
     install_dependencies
-    echo "作成しました: $TARGET（$BRANCH）"
+    echo "作成しました: ${TARGET}（${BRANCH}）"
     ;;
   remove)
     if [ ! -d "$TARGET" ]; then
@@ -121,7 +121,7 @@ case "$ACTION" in
     remove_included
     git -C "$MAIN_ROOT" worktree remove "$TARGET"
     git -C "$MAIN_ROOT" branch -d "$BRANCH"
-    echo "削除しました: $TARGET（$BRANCH）"
+    echo "削除しました: ${TARGET}（${BRANCH}）"
     ;;
   *)
     usage

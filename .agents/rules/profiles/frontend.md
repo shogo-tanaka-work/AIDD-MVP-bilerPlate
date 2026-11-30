@@ -2,7 +2,7 @@
 
 - UI変更前にプロジェクト固有のdesign正本を確認する。存在しなければ既存UIを基準にする。
 - 色・余白・文字組みはdesign tokenの値（カラーコード、数値）で指定し、形容詞だけで指示・実装しない。
-- 対応ブラウザの基準（例: BaselineのWidely available）を`docs/SPEC.md`で宣言し、その範囲の標準HTML・CSS機能をJavaScriptより優先する。基準より新しい機能を使うときは代替処理を入れる。
+- 対応ブラウザの基準（例: BaselineのWidely available）を`docs/01_仕様/仕様.md`で宣言し、その範囲の標準HTML・CSS機能をJavaScriptより優先する。基準より新しい機能を使うときは代替処理を入れる。
 - componentは表示責務を中心にし、data取得と副作用をhookまたはadapterへ隔離する。
 - stateを必要最小限にし、導出値を重複保存しない。
 - semantic HTMLとkeyboard操作を先に満たし、ARIAはnative要素で表せない場合に使う。
