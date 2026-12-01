@@ -65,9 +65,11 @@ include_paths() {
 parents_inside_target() {
   local rel="$1" mode="${2:-}" dir="$TARGET" part
   local parent="${rel%/*}"
-  [ "$parent" != "$rel" ] || return 0
-  local IFS='/'
-  for part in $parent; do
+  local -a parts
+  [ "$parent" != "$rel" ] && [ -n "$parent" ] || return 0
+  # 未quoteのforで分割するとglobが展開されるため、readで分割する。
+  IFS='/' read -r -a parts <<< "$parent"
+  for part in "${parts[@]}"; do
     [ -n "$part" ] && [ "$part" != "." ] || continue
     dir="$dir/$part"
     if [ -L "$dir" ]; then
