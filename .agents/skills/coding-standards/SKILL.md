@@ -49,6 +49,7 @@ metadata:
 - [ ] 直接mutationがない、またはmutateする理由がコメントで説明されている
 - [ ] `any` がなく、状態はunion literalで表現されている
 - [ ] 説明のない数値・文字列リテラルがない
+- [ ] assertやデバッグ専用のコードの中に副作用がない（リリースビルドで消える）
 - [ ] 独立した `await` が不要に逐次実行されていない
 - [ ] 公開APIにJSDoc（引数・戻り値・throws・example）がある
 - [ ] ファイル名・配置が命名規約（component=PascalCase、hook=`use` prefix、utility=camelCase）に従う

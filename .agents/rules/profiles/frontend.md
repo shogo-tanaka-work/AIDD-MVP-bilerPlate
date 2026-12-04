@@ -11,4 +11,5 @@
 - 未検証のHTMLやURLを描画しない。
 - 外部CDNからscriptを読み込まず、依存はbundleする。やむを得ず読み込むときはversionを固定してSRI（`integrity`属性）を付ける。
 - CSPを既定で設定し、`script-src`と`connect-src`を許可リストにする。
+- Cookieの同意UIを付ける前に、使うCookieと外部タグを棚卸しして必須か追跡用かに分け、不要な外部タグを貼らない。同意UIでは拒否を同意と同じ手間で選べるようにする。
 - testはaccessible roleと利用者操作を優先し、実装詳細に依存しない。
