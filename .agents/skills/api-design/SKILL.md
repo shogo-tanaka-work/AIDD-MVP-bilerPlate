@@ -57,6 +57,7 @@ metadata:
 
 - filterはquery parameter（比較は`price[gte]=10`、複数値はカンマ区切り、ネストはドット記法）。
 - sortは`sort=-created_at,price`、全文検索は`q=`、必要フィールドの限定は`fields=`。sort・filter可能なフィールドは許可リストで限定する。
+- 検索条件に個人情報が入るときは、値をquery stringに載せない（アクセスログ、ブラウザ履歴、Refererに平文で残る）。
 
 ### 認証・rate limiting・versioning
 

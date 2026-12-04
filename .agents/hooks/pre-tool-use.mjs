@@ -114,7 +114,8 @@ const isPipeToShell = command =>
   ) && /\|\s*(?:sudo\s+)?(?:[^\s;&|]*\/)?(?:ba|z|da)?sh\b/.test(command);
 
 const isInfrastructureTeardown = command =>
-  commandBodies(command, 'terraform').some(body => /(?:^|\s)destroy\b/.test(body)) ||
+  ['terraform', 'pulumi', 'cdk'].some(executable =>
+    commandBodies(command, executable).some(body => /(?:^|\s)destroy\b/.test(body))) ||
   commandBodies(command, 'kubectl').some(body => /(?:^|\s)delete\s+(?:namespace|ns)\b/.test(body));
 
 const databaseClients = ['psql', 'mysql', 'mariadb', 'sqlite3', 'wrangler', 'prisma', 'supabase'];

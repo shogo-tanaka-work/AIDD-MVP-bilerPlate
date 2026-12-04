@@ -41,7 +41,7 @@ credentials・token・PIIを **redact** する。
 ```
 1. すべてのnav linkをクリックし、dead linkがないことを確認する
 2. 妥当なデータでformを送信し、成功状態を確認する
-3. 不正なデータでformを送信し、error状態を確認する
+3. 不正なデータでformを送信し、error状態を確認する。二重送信、戻る操作、セッション切れのときの挙動も確認する
 4. auth flowを確認する: login → 保護ページ → logout（test credentialsのみ。production資格情報は使わない）
 5. 重要なuser journey（checkout、onboarding、search）を確認する
    — 既定はread-only。変更を伴うjourneyは明示的なopt-inのもとstagingに対してのみ実行する
