@@ -28,6 +28,15 @@ git add package-lock.json
 npm ci  # npm installの代わりに
 ```
 
+### CIと取得経路
+
+- [ ] lockfileの差分に、見慣れない取得元（`github:`やtarballのURL）が増えていないかをPRで確かめている
+- [ ] install scriptは必要なパッケージだけに許可している（package managerで既定を無効にできるかを公式ドキュメントで確かめる）
+- [ ] `npm audit`は既知の脆弱性しか見ないことを前提に、公開直後のマルウェアは振る舞いの検査などで補っている
+- [ ] forkからのPRに`pull_request_target`で書き込み権限や秘密値を渡しておらず、外部からのPRでAIレビューを自動実行していない（本文に仕込まれた指示で動かされる）
+- [ ] workflowの`permissions`を最小にし、クラウドへの認証はOIDCの短命な資格情報を使っている
+- [ ] 外部のSkill・MCPを入れる前に、HTMLコメント・ゼロ幅文字・ツール説明に隠れた指示や、環境変数の収集と外部送信の組み合わせがないかを見ている
+
 ### 確認手順
 
 - [ ] 依存関係が最新である

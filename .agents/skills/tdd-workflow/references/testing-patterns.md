@@ -186,6 +186,20 @@ await page.click('button:has-text("Submit")')
 await page.click('[data-testid="submit-button"]')
 ```
 
+### mockに返させた値をそのまま確かめない
+
+```typescript
+// 誤り: mockの戻り値を確かめているだけで、対象のコードを検証していない
+mockRepo.findById.mockResolvedValue({ id: '1', name: 'A' })
+expect(await mockRepo.findById('1')).toEqual({ id: '1', name: 'A' })
+
+// 正しい: mockを使う側の振る舞い（変換・判断の結果）を確かめる
+mockRepo.findById.mockResolvedValue({ id: '1', name: 'A' })
+expect(await getDisplayName('1')).toBe('A')
+```
+
+assertionのないtestも同じく、失敗しないので何も保証しない。
+
 ### testを互いに依存させず、各testが自前のデータを用意する
 
 ```typescript
