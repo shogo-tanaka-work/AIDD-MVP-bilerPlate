@@ -20,9 +20,9 @@ description: DBが原因の遅さを、計測→優先順位付け→実行計�
 
 ## 手順
 
-1. **計測する** — APMかスロークエリログ（PostgreSQLなら`pg_stat_statements`）で、実際に遅いqueryを特定する。推測で直さない。
+1. **計測する** — APMかスロークエリログ（PostgreSQLなら`pg_stat_statements`）で、実際に遅いqueryを特定する。推測で直さない。ORMを使っているときは、実際に発行されるSQLを出力して確かめる。
 2. **優先順位を付ける** — 1回の遅さではなく「合計時間（平均×回数）」で並べ、決済や主要導線など重要な画面を優先する。
-3. **実行計画を見る** — `EXPLAIN`（必要なら`EXPLAIN ANALYZE`）で、全件走査（MySQLの`type=ALL`、PostgreSQLの`Seq Scan`）、使われていないindex（`key`が空）、見積もり行数の多さを確かめる。
+3. **実行計画を見る** — `EXPLAIN`（必要なら`EXPLAIN ANALYZE`）で、全件走査（MySQLの`type=ALL`、PostgreSQLの`Seq Scan`）、使われていないindex（`key`が空）、見積もり行数の多さを確かめる。開発機の少ない行数では本番の計画は分からないので、本番相当のデータ量と分布で確かめる。
 4. **直す** — 次の順で検討する。
    - ループ内queryをJOIN・`IN`・bulk操作へまとめる（`.agents/rules/data.md`）
    - 必要な列だけを取得し、一覧にはlimitを付ける
@@ -32,8 +32,9 @@ description: DBが原因の遅さを、計測→優先順位付け→実行計�
 
 ## indexの判断
 
+- queryを書いたら、条件の列を加工していないかを見る。列への関数適用、暗黙の型変換、照合順序の不一致、中間・後方一致の`LIKE`、複合indexの先頭列を飛ばした条件では、indexがあっても使われない。
 - 等価比較の列を先に、範囲比較の列を後に並べた複合indexを検討する。
-- indexは貼りすぎない。更新・挿入のたびにI/Oが増える。追加前に書き込み頻度を確かめ、使われていないindexは削除候補にする。
+- indexは貼りすぎない。更新・挿入のたびにI/Oが増える。追加前に書き込み頻度を確かめ、使われていないindexは削除候補にする。AIのindex追加案は、本番の統計（選択率、似たindexの有無、書き込み負荷）で確かめてから採る。
 - 本番の大きなtableへのindex追加は、ロックを避ける方法（PostgreSQLの`CREATE INDEX CONCURRENTLY`など）で`database-migrations`の手順に沿って流す。
 
 ## 報告
