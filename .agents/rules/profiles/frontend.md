@@ -7,6 +7,7 @@
 - stateを必要最小限にし、導出値を重複保存しない。
 - semantic HTMLとkeyboard操作を先に満たし、ARIAはnative要素で表せない場合に使う。
 - loading、empty、error、権限不足、disabled、focus状態を設計する。
+- 解約・退会・通知の停止は、登録と同じ手数と見つけやすさで作る。引き止めの確認で利用者を責める文言や、最初からチェックの入った追加購入を置かない。
 - viewport幅だけを理由に重要な情報や操作を消さず、ページ全体の不要な横scrollを防ぐ。
 - 未検証のHTMLやURLを描画しない。
 - 外部CDNからscriptを読み込まず、依存はbundleする。やむを得ず読み込むときはversionを固定してSRI（`integrity`属性）を付ける。

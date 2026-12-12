@@ -25,7 +25,9 @@ metadata:
 2. **Coverage目標は80%以上**（unit + integration + E2E）を既定とし、プロジェクトが定めた基準があればそれに従う。coverage率そのものを目的にしない。
 3. **testの種類を使い分ける。** unit（純粋関数・component logic・utility）、integration（API endpoint・DB操作・service間・外部API呼び出し）、E2E（重要なuser flow・browser操作。Playwright）。
 4. **利用者に見える振る舞いをテストする。** 内部stateや壊れやすいCSS selectorに依存せず、各testは独立して自前のデータを用意する。
-5. **checkpoint commitで証拠を残す。** Git管理下なら、RED検証後・GREEN検証後・refactor後にcommitし、workflow完了まで書き換えない。プロジェクトがcommit前の確認を求めるならそれに従う。
+5. **1つずつ縦に進める。** testを全部先に書いてから実装をまとめて書かない。1つのtest → それを通す最小の実装 → 次のtest、の順に進める。まとめて先に書いたtestは形だけになりやすい。
+6. **期待値は仕様から書く。** 今の出力をそのまま期待値にしたtestはバグも固定する。testの強さはcoverageではなく、変更した行をわざと壊したときにtestが落ちるか（mutation testing）で確かめる。
+7. **checkpoint commitで証拠を残す。** Git管理下なら、RED検証後・GREEN検証後・refactor後にcommitし、workflow完了まで書き換えない。プロジェクトがcommit前の確認を求めるならそれに従う。
 
 ## Planの引き継ぎ
 
